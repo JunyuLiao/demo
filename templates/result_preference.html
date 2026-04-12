@@ -12,18 +12,18 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
-            padding: 20px;
+            padding: 24px 16px 40px;
         }
 
         .page-container {
             background: white;
             border-radius: 20px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            max-width: 1100px;
+            max-width: min(1480px, 100%);
             width: 100%;
-            overflow: hidden;
+            overflow: visible;
         }
 
         .header {
@@ -46,7 +46,10 @@
             line-height: 1.5;
         }
 
-        .content { padding: 36px 40px 40px; }
+        .content {
+            padding: 28px clamp(16px, 3vw, 36px) 40px;
+            max-width: 100%;
+        }
 
         .intro {
             background: #f8f9fa;
@@ -60,42 +63,71 @@
 
         .results-row {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
             margin-bottom: 28px;
+            width: 100%;
         }
 
         .result-panel {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            border-radius: 12px;
-            padding: 20px;
+            border-radius: 14px;
+            padding: 18px 16px 20px;
+            min-width: 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .result-panel--left {
+            border-top: 4px solid rgba(255, 255, 255, 0.85);
+        }
+
+        .result-panel--right {
+            border-top: 4px solid rgba(255, 255, 255, 0.5);
         }
 
         .result-panel h2 {
-            font-size: 1.15em;
-            margin-bottom: 6px;
+            font-size: 1.12em;
+            margin-bottom: 4px;
             text-align: center;
         }
 
         .result-panel .sub {
-            font-size: 0.88em;
-            opacity: 0.9;
+            font-size: 0.82em;
+            opacity: 0.92;
             text-align: center;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
+            line-height: 1.35;
         }
 
         .recommendations-stack {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
+            max-height: min(62vh, 720px);
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+        }
+
+        .recommendations-stack::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .recommendations-stack::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 4px;
         }
 
         .recommendation-card {
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 8px;
-            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 12px 12px 14px;
             backdrop-filter: blur(8px);
+            width: 100%;
         }
 
         .recommendation-header {
@@ -104,22 +136,22 @@
             align-items: center;
             margin-bottom: 10px;
             font-weight: 600;
+            font-size: 0.95em;
         }
 
+        /* Fill column width: wrap attributes instead of one long horizontal strip */
         .recommendation-dims-grid {
-            display: flex;
-            flex-wrap: nowrap;
-            gap: 10px;
-            overflow-x: auto;
-            padding: 4px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+            gap: 8px;
+            width: 100%;
         }
 
         .recommendation-dim-item {
             background: #ffffff;
-            border-radius: 10px;
-            padding: 8px 10px;
-            min-width: 160px;
-            flex-shrink: 0;
+            border-radius: 8px;
+            padding: 8px 8px;
+            min-width: 0;
             text-align: center;
         }
 
@@ -240,10 +272,25 @@
             display: none;
         }
 
-        @media (max-width: 900px) {
-            .results-row { grid-template-columns: 1fr; }
-            .content { padding: 24px 20px 28px; }
-            .header { padding: 28px 20px; }
+        .empty-panel-msg {
+            text-align: center;
+            padding: 28px 12px;
+            font-size: 0.95em;
+            opacity: 0.95;
+            line-height: 1.5;
+            background: rgba(0, 0, 0, 0.12);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .results-row {
+                grid-template-columns: 1fr;
+            }
+            .content { padding: 22px 16px 28px; }
+            .header { padding: 26px 18px; }
+            .recommendations-stack {
+                max-height: none;
+            }
         }
     </style>
 </head>
@@ -259,15 +306,15 @@
                 <strong>Algorithm 2</strong> refers to Part II (you selected attributes first, then interacted on those dimensions).
             </div>
 
-            <div class="results-row">
-                <div class="result-panel" id="panel1">
+            <div class="results-row" role="region" aria-label="Side by side recommendation comparison">
+                <div class="result-panel result-panel--left" id="panel1">
                     <h2>Algorithm 1 — Part I</h2>
-                    <div class="sub">Final recommendation(s) from the first mechanism</div>
+                    <div class="sub">Final recommendation(s) from the first mechanism (no attribute pre-selection).</div>
                     <div class="recommendations-stack" id="algo1Container"></div>
                 </div>
-                <div class="result-panel" id="panel2">
+                <div class="result-panel result-panel--right" id="panel2">
                     <h2>Algorithm 2 — Part II</h2>
-                    <div class="sub">Final recommendation(s) from the second mechanism</div>
+                    <div class="sub">Final recommendation(s) from the second mechanism (your chosen attributes).</div>
                     <div class="recommendations-stack" id="algo2Container"></div>
                 </div>
             </div>
@@ -334,8 +381,10 @@
         function renderAll() {
             const c1 = document.getElementById('algo1Container');
             const c2 = document.getElementById('algo2Container');
-            c1.innerHTML = algo1List.length ? algo1List.map(renderRecCard).join('') : '<p style="text-align:center;opacity:0.9;">No saved results.</p>';
-            c2.innerHTML = algo2List.length ? algo2List.map(renderRecCard).join('') : '<p style="text-align:center;opacity:0.9;">No saved results.</p>';
+            var empty1 = '<div class="empty-panel-msg">No saved results for Part I. If this is unexpected, go back and complete the first algorithm.</div>';
+            var empty2 = '<div class="empty-panel-msg">No saved results for Part II. If this is unexpected, go back and complete the second algorithm.</div>';
+            c1.innerHTML = algo1List.length ? algo1List.map(renderRecCard).join('') : empty1;
+            c2.innerHTML = algo2List.length ? algo2List.map(renderRecCard).join('') : empty2;
         }
 
         if (sessionStorage.getItem('uhRandomCompleted') !== 'true') {
