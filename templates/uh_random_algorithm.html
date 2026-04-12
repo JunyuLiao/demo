@@ -531,7 +531,7 @@
                 <div class="final-title">🎉 Final Recommendations</div>
                 <div id="recommendationsContainer" class="recommendations-grid"></div>
                 <div class="next-button-container">
-                    <button id="nextButton" class="next-button" onclick="goToThankYou()">Continue to Mechanism Rating</button>
+                    <button id="nextButton" class="next-button" onclick="goToThankYou()">Continue to Compare Results</button>
                 </div>
             </div>
             
@@ -863,12 +863,18 @@
                 });
                 restoreScroll();
             }, 10);
+            
+            try {
+                sessionStorage.setItem('algorithm2Recommendations', JSON.stringify(recommendations));
+            } catch (e) {
+                console.warn('Could not persist algorithm 2 recommendations', e);
+            }
         }
         
         function goToThankYou() {
             // Mark UH-Random study as completed
             sessionStorage.setItem('uhRandomCompleted', 'true');
-            window.location.href = '/mechanism_rating';
+            window.location.href = '/result_preference';
         }
         
         function selectOption(index) {

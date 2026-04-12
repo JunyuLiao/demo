@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compare Recommendations - High-Dimensional Regret Minimization</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .page-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 1100px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 36px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.05em;
+            opacity: 0.95;
+            font-weight: 300;
+            line-height: 1.5;
+        }
+
+        .content { padding: 36px 40px 40px; }
+
+        .intro {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            border-left: 5px solid #667eea;
+            color: #495057;
+            line-height: 1.6;
+        }
+
+        .results-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .result-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .result-panel h2 {
+            font-size: 1.15em;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .result-panel .sub {
+            font-size: 0.88em;
+            opacity: 0.9;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .recommendations-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recommendation-card {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 12px 14px;
+            backdrop-filter: blur(8px);
+        }
+
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .recommendation-dims-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+
+        .recommendation-dim-item {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 8px 10px;
+            min-width: 160px;
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .recommendation-dim-item .dimension-label {
+            font-size: 0.75em;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 4px;
+            min-height: 28px;
+        }
+
+        .recommendation-dim-item .dimension-value {
+            font-size: 1em;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .preference-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .preference-section h3 {
+            color: #856404;
+            margin-bottom: 18px;
+            font-size: 1.2em;
+            text-align: center;
+        }
+
+        .choice-row {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .choice-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            background: white;
+            border: 2px solid #ffeaa7;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .choice-option:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.15);
+        }
+
+        .choice-option input {
+            margin-top: 4px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .choice-option label {
+            cursor: pointer;
+            color: #856404;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .choice-option .hint {
+            display: block;
+            font-weight: 400;
+            font-size: 0.92em;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+
+        .button-container { text-align: center; padding: 8px 0 0; }
+
+        .submit-button {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            font-size: 1.15em;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .submit-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.55);
+        }
+
+        .submit-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-message {
+            color: #28a745;
+            font-size: 0.9em;
+            margin-top: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .results-row { grid-template-columns: 1fr; }
+            .content { padding: 24px 20px 28px; }
+            .header { padding: 28px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="header">
+            <h1>Compare Your Recommendations</h1>
+            <p>Below are the final recommendations from both parts of the study. Which outcome do you prefer?</p>
+        </div>
+        <div class="content">
+            <div class="intro">
+                <strong>Algorithm 1</strong> refers to Part I (interactive process without asking you to pick attributes in advance).
+                <strong>Algorithm 2</strong> refers to Part II (you selected attributes first, then interacted on those dimensions).
+            </div>
+
+            <div class="results-row">
+                <div class="result-panel" id="panel1">
+                    <h2>Algorithm 1 — Part I</h2>
+                    <div class="sub">Final recommendation(s) from the first mechanism</div>
+                    <div class="recommendations-stack" id="algo1Container"></div>
+                </div>
+                <div class="result-panel" id="panel2">
+                    <h2>Algorithm 2 — Part II</h2>
+                    <div class="sub">Final recommendation(s) from the second mechanism</div>
+                    <div class="recommendations-stack" id="algo2Container"></div>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <h3>Which result do you prefer?</h3>
+                <div class="choice-row">
+                    <div class="choice-option" onclick="document.getElementById('pref1').checked=true;">
+                        <input type="radio" name="preferred" id="pref1" value="1">
+                        <label for="pref1">
+                            I prefer the recommendation from <strong>Algorithm 1</strong> (Part I)
+                            <span class="hint">The mechanism that did not require choosing attributes beforehand.</span>
+                        </label>
+                    </div>
+                    <div class="choice-option" onclick="document.getElementById('pref2').checked=true;">
+                        <input type="radio" name="preferred" id="pref2" value="2">
+                        <label for="pref2">
+                            I prefer the recommendation from <strong>Algorithm 2</strong> (Part II)
+                            <span class="hint">The mechanism where you selected attributes first, then received recommendations.</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button type="button" id="submitButton" class="submit-button" onclick="submitPreference()">Continue to mechanism ratings</button>
+            </div>
+            <div id="errorMessage" class="error-message"></div>
+            <div id="successMessage" class="success-message"></div>
+        </div>
+    </div>
+
+    <script>
+        let dimensionMap = {};
+        let algo1List = [];
+        let algo2List = [];
+
+        function getDimensionName(dimensionId) {
+            return dimensionMap[dimensionId] || ('Dimension ' + dimensionId);
+        }
+
+        function renderRecCard(rec) {
+            const dimBlocks = (rec.dimensions || []).map(function(dim) {
+                const name = getDimensionName(dim.dimension);
+                const value = name === 'Model Year' ? Math.round(dim.value).toString() : dim.value.toFixed(3);
+                return (
+                    '<div class="recommendation-dim-item">' +
+                    '<div class="dimension-label">' + name + ':</div>' +
+                    '<div class="dimension-value">' + value + '</div>' +
+                    '</div>'
+                );
+            }).join('');
+
+            return (
+                '<div class="recommendation-card">' +
+                '<div class="recommendation-header">' +
+                '<span>Option ' + rec.id + '</span><span>#' + rec.id + '</span>' +
+                '</div>' +
+                '<div class="recommendation-dims-grid">' + dimBlocks + '</div>' +
+                '</div>'
+            );
+        }
+
+        function renderAll() {
+            const c1 = document.getElementById('algo1Container');
+            const c2 = document.getElementById('algo2Container');
+            c1.innerHTML = algo1List.length ? algo1List.map(renderRecCard).join('') : '<p style="text-align:center;opacity:0.9;">No saved results.</p>';
+            c2.innerHTML = algo2List.length ? algo2List.map(renderRecCard).join('') : '<p style="text-align:center;opacity:0.9;">No saved results.</p>';
+        }
+
+        if (sessionStorage.getItem('uhRandomCompleted') !== 'true') {
+            window.location.href = '/uh_random_algorithm';
+        } else {
+            const raw1 = sessionStorage.getItem('algorithm1Recommendations');
+            const raw2 = sessionStorage.getItem('algorithm2Recommendations');
+            if (!raw1) {
+                window.location.href = '/algorithm';
+            } else if (!raw2) {
+                window.location.href = '/uh_random_algorithm';
+            } else {
+                try {
+                    algo1List = JSON.parse(raw1);
+                    algo2List = JSON.parse(raw2);
+                } catch (e) {
+                    window.location.href = '/uh_random_algorithm';
+                }
+                fetch('/map.json')
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        dimensionMap = data;
+                        renderAll();
+                    })
+                    .catch(function() {
+                        renderAll();
+                    });
+            }
+        }
+
+        function submitPreference() {
+            const err = document.getElementById('errorMessage');
+            const ok = document.getElementById('successMessage');
+            const btn = document.getElementById('submitButton');
+            err.style.display = 'none';
+            ok.style.display = 'none';
+
+            const el1 = document.getElementById('pref1');
+            const el2 = document.getElementById('pref2');
+            let preferred = null;
+            if (el1.checked) preferred = 1;
+            else if (el2.checked) preferred = 2;
+
+            if (!preferred) {
+                err.textContent = 'Please select whether you prefer the result from Algorithm 1 or Algorithm 2.';
+                err.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Submitting...';
+
+            fetch('/submit_result_preference', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    preferred_algorithm: preferred,
+                    algorithm1_recommendations: algo1List,
+                    algorithm2_recommendations: algo2List,
+                    timestamp: new Date().toISOString()
+                })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    sessionStorage.setItem('resultPreferenceSubmitted', 'true');
+                    ok.textContent = 'Saved. Continuing...';
+                    ok.style.display = 'block';
+                    setTimeout(function() {
+                        window.location.href = '/mechanism_rating';
+                    }, 800);
+                } else {
+                    throw new Error(data.error || 'Failed to save');
+                }
+            })
+            .catch(function(e) {
+                console.error(e);
+                err.textContent = 'Could not save your choice. Please try again.';
+                err.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Continue to mechanism ratings';
+            });
+        }
+    </script>
+</body>
+</html>

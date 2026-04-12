@@ -994,6 +994,12 @@
                 restoreScroll();
             }, 10);
             
+            try {
+                sessionStorage.setItem('algorithm1Recommendations', JSON.stringify(recommendations));
+            } catch (e) {
+                console.warn('Could not persist algorithm 1 recommendations', e);
+            }
+            
             // Track study completion
             trackStudyCompletion();
         }

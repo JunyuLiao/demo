@@ -432,6 +432,12 @@ def mechanism_rating():
     return render_template('mechanism_rating.html')
 
 
+@app.route('/result_preference')
+def result_preference():
+    """Compare final recommendations from both algorithms; record which the user prefers"""
+    return render_template('result_preference.html')
+
+
 @app.route('/start_algorithm', methods=['POST'])
 def start_algorithm():
     """Start the algorithm for a specific session"""
@@ -764,6 +770,60 @@ def submit_feedback():
         
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/submit_result_preference', methods=['POST'])
+def submit_result_preference():
+    """Record which algorithm's final recommendation the user prefers (1 or 2) and optional result snapshots."""
+    try:
+        data = request.get_json() or {}
+        pref = data.get('preferred_algorithm')
+        if pref not in (1, 2):
+            return jsonify({'success': False, 'error': 'preferred_algorithm must be 1 or 2'}), 400
+
+        algo1 = data.get('algorithm1_recommendations')
+        algo2 = data.get('algorithm2_recommendations')
+        if algo1 is not None and not isinstance(algo1, list):
+            return jsonify({'success': False, 'error': 'Invalid algorithm1_recommendations'}), 400
+        if algo2 is not None and not isinstance(algo2, list):
+            return jsonify({'success': False, 'error': 'Invalid algorithm2_recommendations'}), 400
+
+        ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+        if ip and ',' in ip:
+            ip = ip.split(',')[0].strip()
+
+        record = {
+            'preferred_algorithm': pref,
+            'algorithm1_recommendations': algo1,
+            'algorithm2_recommendations': algo2,
+            'ip': ip,
+            'result_preference_submission_time': datetime.now().isoformat()
+        }
+
+        data_dir = get_data_dir()
+        feedback_file = os.path.join(data_dir, 'user_feedback.json')
+
+        try:
+            with open(feedback_file, 'r') as f:
+                existing = json.load(f)
+        except Exception:
+            existing = []
+
+        if isinstance(existing, list) and len(existing) > 0 and isinstance(existing[-1], dict):
+            last = existing[-1]
+            if 'preferred_algorithm' not in last:
+                last.update(record)
+            else:
+                existing.append(record)
+        else:
+            existing = [record]
+
+        write_sessions_with_singleline_interactions(existing, feedback_file)
+
+        return jsonify({'success': True, 'message': 'Result preference recorded successfully', 'file': feedback_file})
+
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 
 @app.route('/submit_mechanism_ratings', methods=['POST'])
 def submit_mechanism_ratings():

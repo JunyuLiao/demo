@@ -401,10 +401,11 @@
     </div>
 
     <script>
-        // Check if user has completed the UH-Random study
+        // Check if user has completed the UH-Random study and result comparison
         if (sessionStorage.getItem('uhRandomCompleted') !== 'true') {
-            // Redirect to UH-Random algorithm page if not completed
             window.location.href = '/uh_random_algorithm';
+        } else if (sessionStorage.getItem('resultPreferenceSubmitted') !== 'true') {
+            window.location.href = '/result_preference';
         }
         
         function submitRatings() {
