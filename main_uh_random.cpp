@@ -127,16 +127,17 @@ int main(int argc, char *argv[]){
     
     printf("\n=== FINAL RECOMMENDATION ===\n");
     printf("Option %d: ", matched_point->id);
-    for (int j = 0; j < final_d; j++) {
-        // find the id to use P_raw
-        int id = matched_point->id;
-        for (int k = 0; k < P_raw->numberOfPoints; k++) {
-            if (P_raw->points[k]->id == id) {
-                id = k;
-                break;
-            }
+    // Map skyline id to index in P_raw
+    int idx = matched_point->id;
+    for (int k = 0; k < P_raw->numberOfPoints; k++) {
+        if (P_raw->points[k]->id == idx) {
+            idx = k;
+            break;
         }
-        printf("dim %d: %.4f ", *next(set_final_dimensions.begin(), j), P_raw->points[id]->coord[*next(set_final_dimensions.begin(), j)]);
+    }
+    // Emit all attributes (full dimensional vector) for comparison UIs
+    for (int j = 0; j < d; j++) {
+        printf("dim %d: %.4f ", j, P_raw->points[idx]->coord[j]);
     }
     printf("\n");
 

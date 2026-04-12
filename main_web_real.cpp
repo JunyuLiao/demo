@@ -14,7 +14,6 @@ using namespace std;
 #include <cmath>
 #include <chrono>
 #include <random>
-#include <set>
 #include <vector>
 #include <algorithm>
 #include <string>
@@ -137,11 +136,7 @@ int main(int argc, char *argv[]){
     // Run the real interactive algorithm
     highdim_output* h = interactive_highdim(P_raw, skyline, size, d_bar, d_hat, d_hat_2, u, K, s, epsilon, maxRound, Qcount, Csize, cmp_option, stop_option, prune_option, dom_option, num_questions);
     
-    double time_12 = h->time_12;
-    double time_3 = h->time_3;
-    
     point_set_t* S = h->S;
-    std::set<int> final_dimensions = h->final_dimensions;
 
     // Print results
     if (S->numberOfPoints == 1){
@@ -154,16 +149,17 @@ int main(int argc, char *argv[]){
     printf("\n=== FINAL RECOMMENDATION ===\n");
     for (int i = 0; i < S->numberOfPoints; i++) {
         printf("Option %d: ", S->points[i]->id);
-        for (int j = 0; j < final_dimensions.size(); j++) {
-            // find the id to use P_raw
-            int id = S->points[i]->id;
-            for (int k = 0; k < P_raw->numberOfPoints; k++) {
-                if (P_raw->points[k]->id == id) {
-                    id = k;
-                    break;
-                }
+        // Map skyline id to index in P_raw
+        int idx = S->points[i]->id;
+        for (int k = 0; k < P_raw->numberOfPoints; k++) {
+            if (P_raw->points[k]->id == idx) {
+                idx = k;
+                break;
             }
-            printf("dim %d: %.4f ", *next(final_dimensions.begin(), j), P_raw->points[id]->coord[*next(final_dimensions.begin(), j)]);
+        }
+        // Emit all attributes (full dimensional vector) for comparison UIs
+        for (int j = 0; j < d; j++) {
+            printf("dim %d: %.4f ", j, P_raw->points[idx]->coord[j]);
         }
         printf("\n");
     }
