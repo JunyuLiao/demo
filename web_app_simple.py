@@ -270,11 +270,7 @@ class UHAlgorithmRunner:
             # Build UH-Random binary if it doesn't exist
             if not os.path.exists('./main_uh_random'):
                 print("Building UH-Random algorithm...")
-                result = subprocess.run([
-                    "clang++", "-w", "-I/opt/local/include", "--std=c++17", "-Wall", "-Werror", "-pedantic",
-                    "main_uh_random.cpp", "highdim.cpp", "attribute_subset.cpp", "util.cpp",
-                    "other/*.c", "other/*.cpp", "-L/opt/local/lib", "-lglpk", "-lm", "-Ofast", "-o", "main_uh_random"
-                ], capture_output=True, text=True)
+                result = subprocess.run(["make", "uh-random"], capture_output=True, text=True)
                 if result.returncode != 0:
                     return False, f"Build failed: {result.stderr}"
             
@@ -773,12 +769,12 @@ def submit_feedback():
 
 @app.route('/submit_result_preference', methods=['POST'])
 def submit_result_preference():
-    """Record which algorithm's final recommendation the user prefers (1 or 2) and optional result snapshots."""
+    """Record the user's recommendation preference and optional result snapshots."""
     try:
         data = request.get_json() or {}
         pref = data.get('preferred_algorithm')
-        if pref not in (1, 2):
-            return jsonify({'success': False, 'error': 'preferred_algorithm must be 1 or 2'}), 400
+        if pref not in (1, 2, 'both'):
+            return jsonify({'success': False, 'error': 'preferred_algorithm must be 1, 2, or both'}), 400
 
         algo1 = data.get('algorithm1_recommendations')
         algo2 = data.get('algorithm2_recommendations')

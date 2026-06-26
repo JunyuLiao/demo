@@ -33,6 +33,7 @@ LDFLAGS = -L$(LIBRARY_PATH) -lglpk -lm
 # Target executables
 TARGET = run
 WEB_TARGET = run_web
+UH_RANDOM_TARGET = main_uh_random
 
 # Build all
 all:
@@ -41,6 +42,10 @@ all:
 # Build web version (real interactive)
 web-real:
 	$(CXX) $(CXXFLAGS) main_web_real.cpp highdim.cpp attribute_subset.cpp util_web.cpp other/*.c other/*.cpp $(LDFLAGS) -Ofast -o $(WEB_TARGET)
+
+# Build the attribute-preselection algorithm used in Part II
+uh-random:
+	$(CXX) $(CXXFLAGS) main_uh_random.cpp highdim.cpp attribute_subset.cpp util.cpp other/*.c other/*.cpp $(LDFLAGS) -Ofast -o $(UH_RANDOM_TARGET)
 
 # Build with Valgrind
 valgrind:
@@ -52,6 +57,6 @@ gdb:
 
 # Clean up
 clean:
-	rm -f $(TARGET) $(WEB_TARGET)
+	rm -f $(TARGET) $(WEB_TARGET) $(UH_RANDOM_TARGET)
 
 .PHONY: clean

@@ -578,7 +578,7 @@
                     <p>
                         • If none of the attributes make sense to you, click 
                         <span style="background: #fffbe6; border-radius: 4px; border-left: 4px solid #f6c700; padding: 2px 8px; color: #8a6611; font-weight: 600;">Not Interested</span> 
-                        to skip the question
+                        to skip the question (focus only on the presented attributes, even though you may indeed have preference over the models).
                     </p>
                     <p>
                         • If tired of answering more questions, click 
@@ -892,7 +892,7 @@
             skipCard.className = 'option-card skip-option';
             skipCard.onclick = () => skipQuestion();
             skipCard.innerHTML = `
-                <div class="skip-text">Not Interested</div>
+                <div class="skip-text">Option 0: Not interested</div>
             `;
             optionsContainer.appendChild(skipCard);
 
@@ -918,7 +918,7 @@
                 
                 optionCard.innerHTML = `
                     <div class="option-header">
-                        <div class="option-name">Option ${option.id}</div>
+                        <div class="option-name">Option ${option.id} (model ${index + 1})</div>
                         <div class="option-id">${option.id}</div>
                     </div>
                     <div class="dimensions-grid">
