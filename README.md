@@ -43,6 +43,16 @@ If you want to run on a custom port: `PORT=8080 python3 web_app_simple.py` then 
 - `POST /stop_algorithm` `{ session_id }` → stops and cleans up
 - `GET  /data/feedback.json` → returns saved feedback JSON array
 
+The feedback endpoint is intentionally public for read-only access. Clearing data requires an administrator token:
+
+```bash
+curl -X POST \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  http://localhost:5001/clear_data
+```
+
+Set `ADMIN_TOKEN` to a strong secret in the deployment environment. If it is missing, `/clear_data` fails closed with HTTP 503.
+
 ## Docker
 
 Build and run using Docker:

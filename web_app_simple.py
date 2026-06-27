@@ -10,6 +10,7 @@ import subprocess
 import threading
 import time
 import json
+import hmac
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify
 import queue
@@ -652,6 +653,15 @@ def view_feedback():
 def clear_feedback_data():
     """Clear all feedback data"""
     try:
+        admin_token = os.environ.get('ADMIN_TOKEN', '')
+        if not admin_token:
+            return jsonify({'success': False, 'error': 'Administrative access is not configured'}), 503
+
+        authorization = request.headers.get('Authorization', '')
+        scheme, separator, supplied_token = authorization.partition(' ')
+        if separator != ' ' or scheme.lower() != 'bearer' or not hmac.compare_digest(supplied_token, admin_token):
+            return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
         data_dir = get_data_dir()
         feedback_file = os.path.join(data_dir, 'user_feedback.json')
         
