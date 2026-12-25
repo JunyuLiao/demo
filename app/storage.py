@@ -22,9 +22,10 @@ class FeedbackStore:
 
     def __init__(self, data_dir: Path):
         self.path = data_dir / "user_feedback.json"
+        self._index_path = data_dir / "record_index.json"
         self._answers_dir = data_dir / "sessions"
         self._lock = threading.Lock()
-        self._record_index: dict[str, int] = {}  # session_id -> position in the array
+        self._record_index = self._load_index()  # session_id -> position in the array
         self._latest_session: str | None = None
 
     def records(self) -> list[dict]:
@@ -73,7 +74,7 @@ class FeedbackStore:
     def clear(self) -> None:
         with self._lock:
             self._record_index.clear()
-            self._replace("[]")
+            self._write([])
 
     def _find_record(self, session_id: str | None, records: list[dict]) -> int | None:
         """Position of the record a submission belongs to, or None to open a new one."""
@@ -81,7 +82,7 @@ class FeedbackStore:
         if session_id in self._record_index:
             index = self._record_index[session_id]
             return index if index <= latest else None
-        # A session from before a restart is unknown. Do not give it someone else's record.
+        # An unknown session may continue the latest record, but only if that is nobody else's.
         if latest < 0 or (session_id and latest in self._record_index.values()):
             return None
         return latest
@@ -96,27 +97,40 @@ class FeedbackStore:
             raise ValueError("not a JSON array")
         return data
 
+    def _load_index(self) -> dict[str, int]:
+        """Whose record is whose, so that a restart does not mix up participants."""
+        try:
+            return dict(json.loads(self._index_path.read_text(encoding="utf-8")))
+        except (OSError, ValueError, TypeError):
+            return {}
+
     def _records_for_update(self) -> list[dict]:
         """Like records(), but sets an unreadable file aside instead of overwriting it."""
         try:
-            return self._load()
+            records = self._load()
         except ValueError as error:
             backup = self.path.with_name(f"user_feedback.unreadable-{int(time.time())}.json")
             self.path.replace(backup)
             log.error("%s is unreadable (%s), kept as %s", self.path.name, error, backup.name)
-            return []
+            records = []
+        if not records:
+            self._record_index.clear()  # its positions belong to a file that is gone
+        return records
 
     def _write(self, records: list[dict]) -> None:
-        self._replace("[\n" + ",\n".join(map(_format_record, records)) + "\n]\n")
+        text = "[\n" + ",\n".join(map(_format_record, records)) + "\n]\n" if records else "[]"
+        self._replace(self.path, text)
+        self._replace(self._index_path, json.dumps(self._record_index))
 
-    def _replace(self, text: str) -> None:
-        """Swap the file in one step, so a crash cannot leave half a file behind."""
-        temporary = self.path.with_suffix(".tmp")
+    @staticmethod
+    def _replace(path: Path, text: str) -> None:
+        """Swap a file in one step, so a crash cannot leave half a file behind."""
+        temporary = path.with_suffix(".tmp")
         with open(temporary, "w", encoding="utf-8") as file:
             file.write(text)
             file.flush()
             os.fsync(file.fileno())
-        temporary.replace(self.path)
+        temporary.replace(path)
 
 
 def _format_record(record: dict) -> str:

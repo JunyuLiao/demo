@@ -7,24 +7,31 @@ import pytest
 PART1 = {"startTime": "t0", "endTime": "t1", "questionsAnswered": 12}
 
 
-def submit(client, who, ratings):
-    """The three submissions a participant makes, in order."""
+def submissions(who, ratings):
+    """The three submissions a participant makes, in order: address and data."""
     session = {"session_id": who} if who else {}
-    client.post(
-        "/submit_feedback",
-        json=session | {"rating1": ratings[0], "rating2": ratings[1], "studyData": PART1},
-    )
-    client.post("/submit_result_preference", json=session | {"preferred_algorithm": ratings[2]})
-    client.post(
-        "/submit_mechanism_ratings",
-        json=session
-        | {
-            "mechanism_rating1": ratings[3],
-            "mechanism_rating2": ratings[4],
-            "studyData": PART1,
-            "uhRandomData": {"endTime": "t2", "questionsAnswered": 7},
-        },
-    )
+    return [
+        (
+            "/submit_feedback",
+            session | {"rating1": ratings[0], "rating2": ratings[1], "studyData": PART1},
+        ),
+        ("/submit_result_preference", session | {"preferred_algorithm": ratings[2]}),
+        (
+            "/submit_mechanism_ratings",
+            session
+            | {
+                "mechanism_rating1": ratings[3],
+                "mechanism_rating2": ratings[4],
+                "studyData": PART1,
+                "uhRandomData": {"endTime": "t2", "questionsAnswered": 7},
+            },
+        ),
+    ]
+
+
+def submit(client, who, ratings):
+    for address, data in submissions(who, ratings):
+        client.post(address, json=data)
 
 
 def ratings_of(record):
@@ -61,19 +68,27 @@ def test_submissions_without_a_session_use_the_latest_record(client, store):
     assert [ratings_of(r) for r in client.get("/data/feedback.json").json] == [[9, 2, 1, 8, 5]]
 
 
-def test_restart_does_not_mix_participants(make_app):
-    before = make_app()
-    before.extensions["study"].store.open_record("p1")
-    before.test_client().post(
-        "/submit_feedback", json={"session_id": "p1", "rating1": 9, "rating2": 1}
-    )
-    after = make_app()  # same data directory, but the sessions are forgotten
-    client = after.test_client()
-    after.extensions["study"].store.open_record("p2")
-    submit(client, "p2", [2, 3, 2, 3, 7])
-    client.post("/submit_result_preference", json={"session_id": "p1", "preferred_algorithm": 1})
-    records = [ratings_of(record) for record in client.get("/data/feedback.json").json]
-    assert records == [[9, 1, *[None] * 3], [2, 3, 2, 3, 7], [None, None, 1, None, None]]
+def test_restarts_do_not_mix_participants(make_app):
+    """The host may stop an idle app at any time. Here it restarts before every request."""
+    make_app().extensions["study"].store.open_record("p1")
+    make_app().extensions["study"].store.open_record("p2")
+    p1, p2 = submissions("p1", [9, 1, 1, 8, 2]), submissions("p2", [2, 3, 2, 3, 7])
+    for address, data in [p1[0], *p2, *p1[1:]]:
+        make_app().test_client().post(address, json=data)
+    records = make_app().test_client().get("/data/feedback.json").json
+    assert [ratings_of(record) for record in records] == [[9, 1, 1, 8, 2], [2, 3, 2, 3, 7]]
+
+
+@pytest.mark.parametrize("results", [None, "", "[]", '[{"rating1": 9'])
+def test_old_sessions_stay_out_of_new_records(client, store, tmp_path, results):
+    """The results file was removed, emptied or damaged while p1 was taking the study."""
+    store.open_record("p1")
+    path = tmp_path / "user_feedback.json"
+    path.unlink() if results is None else path.write_text(results)
+    store.open_record("p2")
+    submit(client, "p1", [9, 1, 1, 8, 2])
+    records = client.get("/data/feedback.json").json
+    assert [ratings_of(record) for record in records] == [[None] * 5, [9, 1, 1, 8, 2]]
 
 
 def test_restart_continues_the_only_open_record(make_app):

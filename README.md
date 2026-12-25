@@ -61,7 +61,8 @@ them comparable. An FHDR session took 14.6 questions and 89 seconds on average.
   reload and lose their connection. The solvers handle preferences that barely leave any room
   numerically, and the page picks up at the question where the participant left off.
 - **Results that survive overlap and crashes.** Each participant's submissions go into their
-  own record, and every write replaces the file atomically on a persistent volume.
+  own record, even if the app restarts in between, and every write replaces the file atomically
+  on a persistent volume.
 - **Safe by default.** Input is checked before it reaches an engine or the disk. Deleting
   study data needs a Bearer token, and is disabled entirely while no token is configured.
 - **Tested from the solver to the page.** The tests cover the pages, input validation, session
@@ -184,7 +185,8 @@ curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" http://localhost:5001/clear
 **Persistence.** Results are stored as one JSON array in `$DATA_DIR/user_feedback.json`, which is
 `/data/user_feedback.json` by default. If that directory is not writable, as on most laptops, the app
 uses `./local_data` instead. Starting Part I adds an empty record that the submissions then fill in, so
-an abandoned session leaves an empty record behind.
+an abandoned session leaves an empty record behind. `record_index.json` in the same directory notes which
+session owns which record.
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -216,6 +218,10 @@ railway up
 
 In the Railway service, mount a volume at `/data` and set `ADMIN_TOKEN` to a strong secret. Keep a
 single replica. Railway provides `PORT`.
+
+Railway can put an idle app to sleep. That is safe here: an open question keeps the app awake, and results
+survive the restart. Someone who is away for more than ten minutes in the middle of a part, for example with
+a closed laptop, has to start that part again.
 
 To serve the app with gunicorn instead, keep a single worker:
 
