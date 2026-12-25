@@ -171,7 +171,7 @@ int show_to_user(point_set_t* P_raw, point_set_t* S, std::set<int> selected_dime
     return chosen;
 }
 
-point_set_t* generate_S(point_set_t* P, std::set<int> selected_dimensions, int size){
+point_set_t* generate_S(point_set_t* P_raw, point_set_t* P, std::set<int> selected_dimensions, int size){
     //Restrict D to dimensions i*d_hat, i*d_hat+1, ..., i*d_hat+d_hat-1
     int n = P->numberOfPoints;
     point_set_t* D = alloc_point_set(n);
@@ -188,9 +188,18 @@ point_set_t* generate_S(point_set_t* P, std::set<int> selected_dimensions, int s
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<int> dis(0, n-1);
-    // select size points from D
-    for (int j = 0; j < size; ++j) {
+    // select size points from D, and draw again if the user could not tell a new one from the others
+    std::vector<int> chosen;
+    for (int draws = 1; chosen.size() < size; ++draws) {
         int idx = dis(gen);
+        bool is_new = true;
+        for (int other : chosen) {
+            if (look_alike(P_raw->points[P->points[idx]->id], P_raw->points[P->points[other]->id], selected_dimensions)) is_new = false;
+        }
+        if (is_new || draws > 1000) chosen.push_back(idx); // give up if all of them look the same
+    }
+    for (int j = 0; j < size; ++j) {
+        int idx = chosen[j];
         // S->points[j] = D->points[idx];
         // allocate a new point
         S->points[j] = alloc_point(selected_dimensions.size());

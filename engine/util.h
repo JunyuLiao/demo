@@ -24,4 +24,4 @@ using namespace std;
 
 int show_to_user(point_set_t* P_raw, point_set_t* S, std::set<int> selected_dimensions, point_t* u);
 
-point_set_t* generate_S(point_set_t* P, std::set<int> selected_dimensions, int size);
+point_set_t* generate_S(point_set_t* P_raw, point_set_t* P, std::set<int> selected_dimensions, int size);

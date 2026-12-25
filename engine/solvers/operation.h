@@ -3,6 +3,7 @@
 
 #include "data_struct.h"
 #include <vector>
+#include <set>
 #include <cstdio>
 
 using namespace std;
@@ -40,6 +41,7 @@ vector<double> gaussNtimesD(vector<vector<double>> A);
 point_t* projectPointsOntoAffineSpace(point_set_t* space, point_t* p);
 Vvi build_input(int t, int dim);
 void cart_product(Vvi& rvvi, Vi& rvi, Vvi::const_iterator me, Vvi::const_iterator end);
+bool look_alike(point_t* p, point_t* q, const std::set<int>& dimensions);
 point_set_t* read_points(char* input);
 int dominates(point_t* p1, point_t* p2);
 point_set_t* skyline_point(point_set_t *p);

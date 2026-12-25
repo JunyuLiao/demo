@@ -207,6 +207,23 @@ vector<int> generate_S(point_set_t* P, vector<int>& C_idx, int s, int current_be
 }
 
 
+// whether there is nothing to ask about these cars: the user has skipped every pair of them or cannot tell the two apart
+// cars: indexes of cars in P
+static bool nothing_to_ask(point_set_t* P_raw, const std::set<int>& dimensions, point_set_t* P, const vector<int>& cars, const std::set<pair<int, int>>& skipped)
+{
+	for(int i = 0; i < cars.size(); i++)
+	{
+		for(int j = i + 1; j < cars.size(); j++)
+		{
+			point_t* p = P_raw->points[P->points[cars[i]]->id];
+			point_t* q = P_raw->points[P->points[cars[j]]->id];
+			if(!skipped.count(minmax(cars[i], cars[j])) && !look_alike(p, q, dimensions))
+				return false;
+		}
+	}
+	return true;
+}
+
 // generate the options for user selection and update the extreme vecotrs based on the user feedback
 // wPrt: record user's feedback
 // P_car: the set of candidate cars with seqential ids
@@ -217,10 +234,18 @@ vector<int> generate_S(point_set_t* P, vector<int>& C_idx, int s, int current_be
 // last_best: the best car in previous interaction
 // frame: the frame for obtaining the set of neibouring vertices of the current best vertiex (used only if cmp_option = SIMPLEX)
 // cmp_option: the car selection mode, which must be either SIMPLEX or RANDOM
-void update_ext_vec(point_set_t* P_raw, std::set<int> set_final_dimensions, point_set_t* P, vector<int>& C_idx, point_t* u, int s, vector<point_t*>& ext_vec, int& current_best_idx, int& last_best, vector<int>& frame, int cmp_option, bool &keep_answer)
+// skipped: the pairs of cars the user did not want to compare
+void update_ext_vec(point_set_t* P_raw, std::set<int> set_final_dimensions, point_set_t* P, vector<int>& C_idx, point_t* u, int s, vector<point_t*>& ext_vec, int& current_best_idx, int& last_best, vector<int>& frame, int cmp_option, bool &keep_answer, std::set<pair<int, int>>& skipped)
 {
-	// generate s cars for selection in a round
-	vector<int> S = generate_S(P, C_idx, s, current_best_idx, last_best, frame, cmp_option);
+	// generate s cars for selection in a round, which the user has not skipped before and can tell apart
+	vector<int> S, shown;
+	do
+	{
+		S = generate_S(P, C_idx, s, current_best_idx, last_best, frame, cmp_option);
+		shown.clear();
+		for(int i = 0; i < S.size(); i++)
+			shown.push_back(C_idx[S[i]]);
+	} while(cmp_option == RANDOM && nothing_to_ask(P_raw, set_final_dimensions, P, shown, skipped));
 
 	int m = set_final_dimensions.size();
     // double max = 0;
@@ -268,7 +293,14 @@ void update_ext_vec(point_set_t* P_raw, std::set<int> set_final_dimensions, poin
 		keep_answer = false;
 		return;
 	}
-	if (max_i != 0) max_i = max_i-1;
+	if (max_i == 0) // not interested: this says nothing about the preference, so only remember not to ask again
+	{
+		for(int i = 0; i < shown.size(); i++)
+			for(int j = i + 1; j < shown.size(); j++)
+				skipped.insert(minmax(shown[i], shown[j]));
+		return;
+	}
+	max_i = max_i-1;
 
 	// get the better car among those from the user
 	last_best = current_best_idx;
@@ -344,6 +376,7 @@ point_t* max_utility(point_set_t* P_raw, std::set<int> set_final_dimensions, poi
 	int current_best_idx = -1;
 	int last_best = -1;
 	vector<int> frame;
+	std::set<pair<int, int>> skipped;
 
 	// get the index of the "current best" point
 	//if(cmp_option != RANDOM)
@@ -359,13 +392,13 @@ point_t* max_utility(point_set_t* P_raw, std::set<int> set_final_dimensions, poi
 	double rr = 1;
 
 	// interactively reduce the candidate set and shrink the candidate utility range
-	while (C_idx.size()> 1 && (rr > epsilon  && !isZero(rr - epsilon)) && Qcount <  maxRound && keep_answer)  // while none of the stopping conditiong is true
+	while (C_idx.size()> 1 && (rr > epsilon  && !isZero(rr - epsilon)) && Qcount <  maxRound && keep_answer && !nothing_to_ask(P_raw, set_final_dimensions, P, C_idx, skipped))  // while none of the stopping conditiong is true
 	{
 		Qcount++;
 		sort(C_idx.begin(), C_idx.end()); // prevent select two different points after different skyline algorithms
 		
 		// generate the options for user selection and update the extreme vecotrs based on the user feedback
-		update_ext_vec(P_raw, set_final_dimensions, P, C_idx, u, s, ext_vec, current_best_idx, last_best, frame, cmp_option, keep_answer);
+		update_ext_vec(P_raw, set_final_dimensions, P, C_idx, u, s, ext_vec, current_best_idx, last_best, frame, cmp_option, keep_answer, skipped);
 
 		if(C_idx.size()==1 ) // || global_best_idx == current_best_idx
 			break;

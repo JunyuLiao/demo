@@ -442,6 +442,17 @@ void cart_product(Vvi& rvvi, Vi& rvi, Vvi::const_iterator me, Vvi::const_iterato
     }
 }
 
+// Whether two cars look the same to the user, who sees three decimals of these dimensions
+bool look_alike(point_t* p, point_t* q, const std::set<int>& dimensions) {
+    for (int dim : dimensions) {
+        char shown_p[64], shown_q[64];
+        snprintf(shown_p, sizeof(shown_p), "%.3f", p->coord[dim]);
+        snprintf(shown_q, sizeof(shown_q), "%.3f", q->coord[dim]);
+        if (strcmp(shown_p, shown_q) != 0) return false;
+    }
+    return true;
+}
+
 // Read points from file
 point_set_t* read_points(char* input) {
     FILE* c_fp;
@@ -461,7 +472,10 @@ point_set_t* read_points(char* input) {
     for (int i = 0; i < number_of_points; i++) {
         point_t* p = alloc_point(dim, i);
         for (int j = 0; j < dim; j++) {
-            fscanf(c_fp, "%lf", &p->coord[j]);
+            if (fscanf(c_fp, "%lf", &p->coord[j]) != 1) {
+                printf("Error: %s has no valid number in row %d, column %d\n", filename, i + 1, j + 1);
+                exit(1);
+            }
         }
         point_set->points[i] = p;
     }

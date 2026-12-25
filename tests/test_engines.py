@@ -96,6 +96,34 @@ def recommended(result, attributes=57):
     return cars
 
 
+def questions(result):
+    """What each question shows: one list of values per car."""
+    for question in result.stdout.split(QUESTION)[1:]:
+        rows = [line.split("|") for line in question.splitlines() if line.startswith("|")]
+        yield [[cell for cell in row if cell.strip() and "Option" not in cell] for row in rows[1:3]]
+
+
+def write_cars(path, *cars):
+    path.write_text(f"{len(cars)} 2\n" + "".join(f"{x} {y}\n" for x, y in cars))
+    return path
+
+
+def test_dataset_is_complete():
+    header, *rows = DATASET.read_text().splitlines()
+    points, attributes = map(int, header.split())
+    assert len(rows) == points == 4278
+    assert all(len([float(value) for value in row.split()]) == attributes for row in rows)
+
+
+@pytest.mark.parametrize("engine", ["run_web", "main_uh_random"])
+def test_engines_refuse_a_damaged_dataset(engines, tmp_path, engine):
+    """A thousands comma used to turn all cars after it into zeros."""
+    dataset = write_cars(tmp_path / "cars.txt", (1, 0), ("1,045.5", 3), (0, 1))
+    result = play(engines / engine, "2 0 1 1 -99", tmp_path / "run", dataset)
+    assert result.returncode == 1
+    assert "no valid number in row 2, column 2" in result.stdout
+
+
 SKIP_ALL = "0 0 0 0 0 0 0 0"  # phase 1 has eight questions, which leave out attribute 56
 
 
@@ -134,13 +162,28 @@ def test_uh_random_rejects_unknown_attributes(engines, tmp_path, attributes):
     assert not recommendations(result.stdout.splitlines())
 
 
+def test_a_skip_is_not_a_vote(engines, tmp_path):
+    """Each pair of cars is offered once. Without any vote, the all-round car wins."""
+    cars = write_cars(tmp_path / "cars.txt", (1, 0), (0.7, 0.7), (0, 1))
+    result = play(engines / "main_uh_random", "2 0 1 0 0 0 0 0", tmp_path / "run", cars)
+    asked = {tuple(sorted(map(tuple, question))) for question in questions(result)}
+    assert len(asked) == len(list(questions(result))) == 3
+    assert recommended(result, attributes=2)[0].startswith("Option 1:")
+
+
+def test_cars_that_look_the_same_are_not_compared(engines, tmp_path):
+    cars = write_cars(tmp_path / "cars.txt", (0.70001, 0.70002), (0.70002, 0.70001))
+    result = play(engines / "main_uh_random", "2 0 1", tmp_path / "run", cars)
+    assert not list(questions(result))
+    assert len(recommended(result, attributes=2)) == 1
+
+
 @pytest.mark.parametrize("answers", ["1 1", "1 2", "2 1", "2 2"])
 @pytest.mark.parametrize("width", [1e-7, 3e-8])
 def test_uh_random_survives_rounding(engines, tmp_path, width, answers):
     """Car 1 beats both others only in a range of preferences too narrow for six decimals."""
     middle = f"{0.5 + width:.9f}"
-    dataset = tmp_path / "cars.txt"
-    dataset.write_text(f"3 2\n1 0\n{middle} {middle}\n0 1\n")
+    dataset = write_cars(tmp_path / "cars.txt", (1, 0), (middle, middle), (0, 1))
     result = play(engines / "main_uh_random", f"2 0 1 {answers}", tmp_path / "run", dataset)
     assert len(recommended(result, attributes=2)) == 1
 
@@ -155,7 +198,9 @@ def test_inconsistent_answers_never_crash(engines, tmp_path, binary, attributes)
         rng = random.Random(seed)
         picked = [attributes, *rng.sample(range(57), attributes)] if attributes else []
         answers = " ".join(map(str, picked + rng.choices([1, 2], k=80)))
-        recommended(play(engines / binary, answers, tmp_path / str(seed)))
+        result = play(engines / binary, answers, tmp_path / str(seed))
+        recommended(result)
+        assert all(first != second for first, second in questions(result)), "options look the same"
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         list(pool.map(check, range(60)))

@@ -80,7 +80,7 @@ highdim_output* interactive_highdim(point_set_t* P_raw, point_set_t* skyline, in
             selected_dimensions_i.insert(i*d_hat+j);
         }
         // generate S
-        point_set_t* S = generate_S(skyline, selected_dimensions_i, size);
+        point_set_t* S = generate_S(P_raw, skyline, selected_dimensions_i, size);
         // interaction
         int maxIdx = show_to_user(P_raw, S, selected_dimensions_i, u);
         if (maxIdx == -99) {
@@ -153,7 +153,7 @@ highdim_output* interactive_highdim(point_set_t* P_raw, point_set_t* skyline, in
                     }
                 }
                 // generate S
-                point_set_t* S = generate_S(skyline, selected_dimensions_i, size);
+                point_set_t* S = generate_S(P_raw, skyline, selected_dimensions_i, size);
                 // interaction
                 int maxIdx = show_to_user(P_raw, S, selected_dimensions_i, u);
                 if (maxIdx == -99) {
@@ -209,7 +209,7 @@ highdim_output* interactive_highdim(point_set_t* P_raw, point_set_t* skyline, in
                         selected_dimensions_i.insert(dim);
                     }
                 }
-                point_set_t* S = generate_S(skyline, selected_dimensions_i, size);
+                point_set_t* S = generate_S(P_raw, skyline, selected_dimensions_i, size);
                 int maxIdx = show_to_user(P_raw, S, selected_dimensions_i, u);
                 if (maxIdx == -99) {
                     keep_answer = false;
@@ -241,7 +241,7 @@ highdim_output* interactive_highdim(point_set_t* P_raw, point_set_t* skyline, in
                         selected_dimensions_i.insert(dim);
                     }
                 }
-                point_set_t* S = generate_S(skyline, selected_dimensions_i, size);
+                point_set_t* S = generate_S(P_raw, skyline, selected_dimensions_i, size);
                 int maxIdx = show_to_user(P_raw, S, selected_dimensions_i, u);
                 if (maxIdx == -99) {
                     keep_answer = false;
@@ -308,7 +308,7 @@ highdim_output* interactive_highdim(point_set_t* P_raw, point_set_t* skyline, in
                                         selected_dimensions_i.insert(dim);
                                     }
                                 }
-                                point_set_t* S = generate_S(skyline, selected_dimensions_i, size);
+                                point_set_t* S = generate_S(P_raw, skyline, selected_dimensions_i, size);
                                 int maxIdx = show_to_user(P_raw, S, selected_dimensions_i, u);
                                 if (maxIdx == -99) {
                                     keep_answer = false;
@@ -358,7 +358,7 @@ highdim_output* interactive_highdim(point_set_t* P_raw, point_set_t* skyline, in
                                 selected_dimensions_i.insert(dim);
                             }
                         }
-                point_set_t* S = generate_S(skyline, selected_dimensions_i, size);
+                point_set_t* S = generate_S(P_raw, skyline, selected_dimensions_i, size);
                 int maxIdx = show_to_user(P_raw, S, selected_dimensions_i, u);
                 if (maxIdx == -99) {
                     keep_answer = false;

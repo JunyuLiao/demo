@@ -8,6 +8,7 @@
 #include <vector>
 #include <algorithm> 
 #include <map>
+#include <set>
 
 #include "rtree.h"
 #include "lp.h"
@@ -32,7 +33,7 @@ struct question_mapping {
 int get_current_best_pt(point_set_t* P, vector<int>& C_idx, vector<point_t*>& ext_vec);
 
 // generate s cars for selection in a round
-void update_ext_vec(point_set_t* P_raw, std::set<int> set_final_dimensions, point_set_t* P, vector<int>& C_idx, point_t* u, int s, vector<point_t*>& ext_vec, int& current_best_idx, int& last_best, vector<int>& frame, int cmp_option, bool &keep_answer);
+void update_ext_vec(point_set_t* P_raw, std::set<int> set_final_dimensions, point_set_t* P, vector<int>& C_idx, point_t* u, int s, vector<point_t*>& ext_vec, int& current_best_idx, int& last_best, vector<int>& frame, int cmp_option, bool &keep_answer, std::set<pair<int, int>>& skipped);
 
 // generate the options for user selection and update the extreme vecotrs based on the user feedback
 vector<int> generate_S(point_set_t* P, vector<int>& C_idx, int s, int current_best_idx, int& last_best, vector<int>& frame, int cmp_option);
