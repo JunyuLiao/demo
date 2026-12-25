@@ -1,7 +1,8 @@
 <h1 align="center">High-Dimensional Regret Minimization — Interactive Web Demo</h1>
 
 <p align="center">
-  Answer a few questions about pairs of cars and get a recommendation from 4,278 cars with 57 attributes each.<br>
+  Find your favorite option in high-dimensional data by answering a few simple comparisons.<br>
+  The system learns what matters to you from your choices, so you never have to spell it out.<br>
   This is the web app behind the 30-participant user study in
   <a href="https://arxiv.org/abs/2512.24078">arXiv:2512.24078</a>.
 </p>
@@ -30,11 +31,15 @@
 
 ## Overview
 
-Asking people which attributes matter to them works for a handful of attributes, but not
-for 57. **FHDR**, the algorithm from the paper, skips that step. Each question compares two
-cars on a small set of attributes, usually seven. From the answers, FHDR works out which
-attributes matter to you and narrows the cars down to your favorite. If you stop early, it
-returns a short list instead of a single car.
+Choosing from a large database is hard when every option has dozens or even hundreds of
+attributes, as with homes or financial products. Asking people which attributes matter to them
+only works for a handful. **FHDR**, the algorithm from the paper, skips that step. Each question
+compares two options on a small set of attributes, usually seven. From the answers, FHDR works
+out which attributes matter to you and narrows the options down to your favorite. If you stop
+early, it returns a short list instead of a single option.
+
+The method is not tied to one kind of data. This demo applies it to 4,278 cars with 57
+attributes each.
 
 The study compares two ways of getting to a recommendation:
 
