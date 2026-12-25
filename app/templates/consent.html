@@ -1,0 +1,45 @@
+{% extends "_layout.html" %}
+{% set step = 1 %}
+{% block title %}User Study{% endblock %}
+
+{% block header %}
+<h1>Efficient Recommendation System for High-Dimensional Data</h1>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>User Study Information</h2>
+  <p>You are invited to participate in a research study to evaluate the effectiveness of interactive recommendation algorithms, for more robust high-dimensional preference learning systems.</p>
+  <p><strong>What you will do:</strong></p>
+  <ul>
+    <li>Experience two interactive algorithms which find your preferred options within a car database</li>
+    <li>Rate the performance of the algorithms/mechanisms</li>
+    <li>The process typically takes around 4 minutes</li>
+  </ul>
+</section>
+
+<section class="notice">
+  <h2>Privacy &amp; Data Protection</h2>
+  <p>Your participation in this study is completely voluntary. You may withdraw at any time without penalty.</p>
+  <p>Your responses will be stored automatically on our servers for research purposes.</p>
+  <p>We only collect anonymous usage statistics and feedback, without any personal information.</p>
+</section>
+
+<div class="actions">
+  <p class="fine-print">This study is conducted for research purposes. By clicking "Agree and Start", you acknowledge that you have read and understood the information above.</p>
+  <button type="button" class="primary start-button">Agree and Start</button>
+</div>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  if (sessionStorage.getItem("studyConsent") === "true") location.replace("/part1");
+
+  document.querySelector(".start-button").addEventListener("click", () => {
+    sessionStorage.setItem("studyConsent", "true");
+    sessionStorage.setItem("studyStartTime", new Date().toISOString());
+    sessionStorage.setItem("autoStart", "true"); // the algorithm page starts right away
+    location.assign("/part1");
+  });
+</script>
+{% endblock %}

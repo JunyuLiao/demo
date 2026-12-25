@@ -1,79 +1,34 @@
-# Ignore dataset, output, and plot folders
-datasets/
-# output/  # keep tracked for runtime files used by C++ (hyperplane_data, ext_pt)
-plot/
-result/
-plot_old/
-experiment/
+# Compiled engines
+/bin/
+/build/
+run
+run_web
+main_uh_random
+*.o
+*.dSYM/
 
-# ignore scripts
-script_inter.py
-script.py
-data_collector.py
-gnuplot_generator.py
-run_pipeline.py
+# Runtime data: solver scratch and study results
+/output/*
+!/output/.gitkeep
+/local_data/
+/sessions/
+user_feedback*.json
 
-# macOS system files
-.DS_Store
-.AppleDouble
-.LSOverride
-
-# Python bytecode
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-
-# Conda/venv
-env/
+.pytest_cache/
 .venv/
-*.env
 venv/
 
-# Logs and temporary files
-*.log
-*.tmp
-*.temp
+# Secrets
+.env*
+*.env
 
-# VSCode and IDE settings
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# Executables and object files
-*.out
-*.o
-*.exe
-run
-run_debug
-*.dSYM
-
-# Jupyter Notebook checkpoints
-.ipynb_checkpoints/
-
-# Build artifacts
-build/
-dist/
-*.tar.gz
-*.zip
-
-# OS generated files
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Ignore .DS_Store files
+# Editors, OS, leftovers
 .DS_Store
-
-
-# Backup files
-*.bak
+.idea/
+.vscode/
+*.swp
+*.log
 *.backup
-
-# Test files
-run.dSYM/
-run.dSYM.ziprun
-
-# 

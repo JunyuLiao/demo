@@ -1,0 +1,94 @@
+{% extends "_layout.html" %}
+{% from "_macros.html" import submit %}
+{% set step = 5 %}
+{% block title %}Compare Recommendations{% endblock %}
+{% block width %}wide{% endblock %}
+
+{% block header %}
+<h1>Compare Your Recommendations</h1>
+<p>Below are the final recommendations from both parts of the study. Which outcome do you prefer?</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <p><strong>Algorithm 1</strong> refers to Part I (interactive process without asking you to pick attributes in advance). <strong>Algorithm 2</strong> refers to Part II (you selected attributes first, then interacted on those dimensions).</p>
+</section>
+
+<div class="pair" role="region" aria-label="Side by side recommendation comparison">
+  <section class="result-panel">
+    <h2>Algorithm 1 — Part I</h2>
+    <p>Final recommendation(s) from the first mechanism (no attribute pre-selection).</p>
+    <div id="algo1Container"></div>
+  </section>
+  <section class="result-panel">
+    <h2>Algorithm 2 — Part II</h2>
+    <p>Final recommendation(s) from the second mechanism (your chosen attributes).</p>
+    <div id="algo2Container"></div>
+  </section>
+</div>
+
+<form id="form" class="form" novalidate>
+  <fieldset class="choices">
+    <legend>Which result do you prefer?</legend>
+    <label class="choice-option">
+      <input type="radio" name="preferred" id="pref1" value="1">
+      <span>I prefer the recommendation from <strong>Algorithm 1</strong> (Part I)
+        <span class="hint">The mechanism that did not require choosing attributes beforehand.</span></span>
+    </label>
+    <label class="choice-option">
+      <input type="radio" name="preferred" id="pref2" value="2">
+      <span>I prefer the recommendation from <strong>Algorithm 2</strong> (Part II)
+        <span class="hint">The mechanism where you selected attributes first, then received recommendations.</span></span>
+    </label>
+    <label class="choice-option">
+      <input type="radio" name="preferred" id="prefBoth" value="both">
+      <span>Both recommendations look good to me.</span>
+    </label>
+  </fieldset>
+  {{ submit("Continue to mechanism ratings") }}
+</form>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  import { byId, carTable, loadAttributeNames, recall, showError, submitForm } from "{{ url_for('static', filename='study.js') }}";
+
+  const lists = [recall("algorithm1Recommendations"), recall("algorithm2Recommendations")];
+  if (!lists[0]?.length) location.replace("/algorithm");
+  else if (!lists[1]?.length || sessionStorage.getItem("uhRandomCompleted") !== "true") location.replace("/uh_random_algorithm");
+  else if (sessionStorage.getItem("resultPreferenceSubmitted") === "true") location.replace("/mechanism_rating");
+  else {
+    const names = await loadAttributeNames();
+    const tables = lists.map((cars) => carTable(cars, names));
+    byId("algo1Container").append(tables[0]);
+    byId("algo2Container").append(tables[1]);
+    // Both tables list the same attributes, so scroll them together to keep the rows side by side.
+    const frames = [...document.querySelectorAll(".cars-frame")];
+    let active; // the one the participant is scrolling
+    for (const frame of frames) {
+      for (const type of ["pointerenter", "focus"]) frame.addEventListener(type, () => (active = frame));
+      frame.addEventListener("scroll", () => {
+        if (frame === active) for (const other of frames) other.scrollTop = frame.scrollTop;
+      });
+    }
+  }
+
+  byId("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const picked = document.querySelector('input[name="preferred"]:checked')?.value;
+    if (!picked) return showError("Please select the result you prefer, or choose that both recommendations look good.");
+    submitForm({
+      url: "/submit_result_preference",
+      body: {
+        preferred_algorithm: picked === "both" ? picked : Number(picked),
+        algorithm1_recommendations: lists[0],
+        algorithm2_recommendations: lists[1],
+      },
+      doneKey: "resultPreferenceSubmitted",
+      confirmation: "Saved. Continuing...",
+      failure: "Could not save your choice. Please try again.",
+      next: "/mechanism_rating",
+    });
+  });
+</script>
+{% endblock %}

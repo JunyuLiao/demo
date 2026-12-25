@@ -1,0 +1,36 @@
+{% extends "_layout.html" %}
+{% set step = 4 %}
+{% block title %}Part II - User Study Instructions{% endblock %}
+
+{% block header %}
+<h1>Part II</h1>
+<p>Interactive Algorithm with Design Mechanism 2</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>Study Overview</h2>
+  <p>This is the second part of the user study. In this part, users will interact with a similar algorithm, with a different design mechanism. Specifically, users are required to explicitly indicate in advance a few attributes they care about. Users will then interact with the algorithm, focusing on the selected attributes.</p>
+</section>
+
+<section class="notice">
+  <h2>How to Participate</h2>
+  <p>You will first select 2-7 attributes that you care about most when choosing a car. Then you will interact with the algorithm using only these selected attributes to find your preferred options.</p>
+</section>
+
+<div class="actions">
+  <button type="button" class="primary continue-button">Continue to Part II</button>
+  <p class="fine-print">Click "Continue to Part II" to begin the attribute selection process.</p>
+</div>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  if (sessionStorage.getItem("part2InstructionsSeen") === "true") location.replace("/attribute_selection");
+
+  document.querySelector(".continue-button").addEventListener("click", () => {
+    sessionStorage.setItem("part2InstructionsSeen", "true");
+    location.assign("/attribute_selection");
+  });
+</script>
+{% endblock %}

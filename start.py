@@ -1,67 +1,50 @@
 #!/usr/bin/env python3
-"""
-Startup script for the Simple High-Dimensional Regret Minimization Web Application
-"""
+"""Build the engines if needed, then serve the study on $PORT (default 5001)."""
 
+import logging
 import os
-import sys
+import signal
 import subprocess
+import sys
+from pathlib import Path
 
-def check_dependencies():
-    """Check if required dependencies are installed"""
-    try:
-        import flask
-        print("✓ Flask is installed")
+
+def build_engines() -> bool:
+    """Run make, unless SKIP_BUILD=1 says the binaries are already in place."""
+    if os.environ.get("SKIP_BUILD") == "1":
         return True
-    except ImportError as e:
-        print(f"✗ Missing dependency: {e}")
-        print("Please install dependencies with: pip install Flask")
+    try:
+        root = Path(__file__).resolve().parent
+        return subprocess.run(["make", "web-real", "uh-random"], cwd=root).returncode == 0
+    except FileNotFoundError:
+        print("make is not installed.", file=sys.stderr)
         return False
 
-def build_algorithm():
-    """Build the C++ algorithm"""
-    print("Building C++ algorithm...")
-    try:
-        result = subprocess.run(["make", "web-real"], capture_output=True, text=True)
-        if result.returncode == 0:
-            print("✓ Algorithm built successfully")
-            return True
-        else:
-            print(f"✗ Build failed: {result.stderr}")
-            return False
-    except Exception as e:
-        print(f"✗ Build error: {e}")
-        return False
 
-def main():
-    print("=== High-Dimensional Regret Minimization Web App (Simple) ===")
-    print()
-    
-    # Check dependencies
-    if not check_dependencies():
-        return 1
-    
-    # Build algorithm
-    if not build_algorithm():
-        return 1
-    
-    print()
-    print("Starting simple web application...")
-    print("Open your browser and go to: http://localhost:5001")
-    print("Press Ctrl+C to stop the server")
-    print()
-    
-    # Start the web app
+def main() -> int:
+    level = os.environ.get("LOG_LEVEL", "INFO").upper()
+    logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    logging.getLogger("werkzeug").setLevel(level)  # access log, INFO unless told otherwise
     try:
-        from web_app_simple import app
-        app.run(debug=False, host='0.0.0.0', port=5001)
-    except KeyboardInterrupt:
-        print("\nShutting down...")
-    except Exception as e:
-        print(f"Error starting web app: {e}")
+        from app.server import create_app
+    except ModuleNotFoundError as error:
+        print(
+            f"Missing dependency {error.name}. Run: pip install -r requirements.txt",
+            file=sys.stderr,
+        )
         return 1
-    
+    if not build_engines():
+        print("Could not build the C++ engines, see the output above.", file=sys.stderr)
+        return 1
+
+    # Turn SIGTERM (docker stop, a redeploy) into a normal exit, which stops the engines too.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+
+    port = int(os.environ.get("PORT", "5001"))
+    print(f"Study available at http://localhost:{port}", flush=True)
+    create_app().run(host="0.0.0.0", port=port, threaded=True)
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

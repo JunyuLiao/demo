@@ -1,0 +1,59 @@
+{% extends "_layout.html" %}
+{% from "_macros.html" import algorithm %}
+{% set step = 2 %}
+{% block title %}Part I - Interactive Algorithm 1{% endblock %}
+{% block width %}wide{% endblock %}
+
+{% block header %}
+<h1>Interactive Algorithm 1</h1>
+{% endblock %}
+
+{% block content %}
+{% call algorithm(
+  next_label="Next",
+  description="Results are presented with attributes we discovered that you may be interested in.",
+  stop_note="If you answer all questions, you are guaranteed to get your favorite option; if you stop early, the system may need to output a set of recommendations (instead of a single one) to ensure accuracy."
+) %}
+<ul>
+  <li>Consider the information presented, and choose the option you prefer.</li>
+  <li>If none of the attributes make sense to you, click <span class="term">Not Interested</span> to skip the question (focus only on the presented attributes, even though you may indeed have preferences over the models).</li>
+  <li>If tired of answering more questions, click <span class="term">Stop &amp; Get Results</span> and get recommendations immediately based on the current preferences learned.</li>
+</ul>
+<p>Note: Since the dataset is real, some of the data may be missing. Just skip the question in this case.</p>
+{% endcall %}
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  import { runPart } from "{{ url_for('static', filename='algorithm.js') }}";
+  import { byId, post } from "{{ url_for('static', filename='study.js') }}";
+
+  if (sessionStorage.getItem("studyConsent") !== "true") location.replace("/consent");
+  else if (sessionStorage.getItem("part1InstructionsSeen") !== "true") location.replace("/part1");
+  else {
+    runPart({
+      urls: { start: "/start_algorithm", answer: "/send_input", status: "/get_status" },
+      startBody: { dataset: "car.txt", use_real: true },
+      optionName: (number) => `Option ${number} (model ${number})`,
+      canSkip: true,
+      resultKey: "algorithm1Recommendations",
+      countKey: "part1Answers",
+      groupTitle: "Attributes we discovered",
+      groupAttributes: (discovered) => discovered,
+      onStart: () => sessionStorage.removeItem("studyCompletion"),
+      onResult(questionsAnswered) {
+        if (sessionStorage.getItem("studyCompletion")) return; // already recorded, the page was reopened
+        const completion = {
+          startTime: sessionStorage.getItem("studyStartTime"),
+          endTime: new Date().toISOString(),
+          questionsAnswered,
+          completed: true,
+        };
+        sessionStorage.setItem("studyCompletion", JSON.stringify(completion));
+        post("/study_completion", completion).catch(console.error);
+      },
+    });
+    byId("nextButton").addEventListener("click", () => location.assign("/feedback"));
+  }
+</script>
+{% endblock %}

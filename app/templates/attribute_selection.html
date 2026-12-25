@@ -1,0 +1,83 @@
+{% extends "_layout.html" %}
+{% set step = 4 %}
+{% block title %}Attribute Selection{% endblock %}
+{% block width %}wide{% endblock %}
+
+{% block header %}
+<h1>Attribute Selection</h1>
+<p>Choose the attributes that matter the most to you</p>
+{% endblock %}
+
+{% block content %}
+<section class="notice">
+  <h2>Instructions</h2>
+  <p>Please select 2-7 attributes from the list below that are most important to you when choosing a car.</p>
+</section>
+
+<div id="attributesGrid" class="attributes-grid" role="group" aria-label="Attributes"></div>
+
+<div class="selection-bar">
+  <p id="errorMessage" class="error-message" role="alert" hidden></p>
+  <div>
+    <div class="selection-counter" role="status">Selected: <span id="selectionCount">0</span> / 7</div>
+    <div id="selectedAttributes" class="selected-attributes" role="group" aria-labelledby="selectedLabel" hidden>
+      <span id="selectedLabel" class="selected-label">Your Selected Attributes:</span>
+      <span id="selectedList" class="selected-list"></span>
+    </div>
+  </div>
+  <button type="button" id="continueButton" class="primary" disabled>Continue to Algorithm</button>
+</div>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  import { byId, element, loadAttributeNames, recall, showError } from "{{ url_for('static', filename='study.js') }}";
+
+  const [MIN, MAX] = [2, 7];
+  let selected = recall("selectedAttributes") ?? []; // [{ id, name }], kept if the participant comes back
+
+  if (!sessionStorage.getItem("studyCompletion")) location.replace("/algorithm");
+  else if (sessionStorage.getItem("part2InstructionsSeen") !== "true") location.replace("/part2");
+
+  const names = await loadAttributeNames();
+  for (const [id, name] of Object.entries(names)) {
+    const card = element("button", { type: "button", className: "attribute-card", textContent: name });
+    card.dataset.id = id;
+    card.addEventListener("click", () => toggle(Number(id), name));
+    byId("attributesGrid").append(card);
+  }
+  update();
+
+  function toggle(id, name) {
+    const others = selected.filter((attribute) => attribute.id !== id);
+    if (others.length < selected.length) selected = others;
+    else if (selected.length < MAX) selected = [...selected, { id, name }];
+    else return showError(`Please select no more than ${MAX} attributes.`);
+    update();
+    showError(selected.length < MIN ? `Please select at least ${MIN} attributes.` : "");
+  }
+
+  function update() {
+    byId("selectionCount").textContent = selected.length;
+    byId("continueButton").disabled = selected.length < MIN;
+    byId("selectedAttributes").hidden = !selected.length;
+    byId("selectedList").replaceChildren(
+      ...selected.map(({ id, name }) => {
+        const remove = element("button", { type: "button", className: "remove-btn", textContent: "×", "aria-label": `Remove ${name}` });
+        remove.addEventListener("click", () => toggle(id, name));
+        return element("span", { className: "selected-item" }, name, remove);
+      }),
+    );
+    for (const card of byId("attributesGrid").children) {
+      const chosen = selected.some((attribute) => attribute.id === Number(card.dataset.id));
+      card.setAttribute("aria-pressed", chosen);
+    }
+  }
+
+  byId("continueButton").addEventListener("click", () => {
+    sessionStorage.setItem("selectedAttributes", JSON.stringify(selected));
+    sessionStorage.setItem("autoStart", "true"); // the algorithm page starts right away
+    location.assign("/uh_random_algorithm");
+  });
+</script>
+{% endblock %}

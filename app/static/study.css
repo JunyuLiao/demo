@@ -1,0 +1,1119 @@
+/* The look of all study pages. */
+
+:root {
+  color-scheme: light;
+  --ink: #1f2433;
+  --ink-soft: #555c72;
+  --line: #dfe2ee;
+  --page: #f3f4fb;
+  --surface: #ffffff;
+  --quiet: #f7f8fd;
+  --accent: #4c51bf;
+  --accent-strong: #3c3f9e;
+  --accent-soft: #edeffd;
+  --accent-line: #b9bef0;
+  --good: #1c6e46;
+  --good-soft: #e5f5ec;
+  --bad: #a8321f;
+  --bad-soft: #fdeeea;
+  --note: #6f5200;
+  --note-soft: #fff6d9;
+  --radius: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.3;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding-left: 1.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- Progress through the study ---- */
+
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px;
+  list-style: none;
+}
+
+.steps li {
+  flex: 1;
+  padding-top: 6px;
+  border-top: 4px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.steps .done {
+  border-color: var(--accent-line);
+}
+
+.steps [aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 650;
+}
+
+/* ---- Page frame ---- */
+
+.page {
+  max-width: 792px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.page.wide {
+  max-width: 1152px;
+}
+
+.sheet {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(31 36 51 / 7%);
+  overflow: clip;
+}
+
+.header {
+  padding: 26px 32px;
+  background: linear-gradient(135deg, #5a67d8, #6b46c1);
+  color: #fff;
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 1.7rem;
+  text-wrap: balance;
+}
+
+.header p {
+  margin-top: 6px;
+  opacity: 0.92;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  padding: 28px 32px 32px;
+}
+
+.panel,
+.notice {
+  display: grid;
+  gap: 12px;
+  padding: 20px 24px;
+  border-radius: var(--radius);
+}
+
+.panel {
+  background: var(--quiet);
+  border-left: 4px solid var(--accent);
+}
+
+.notice {
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.fine-print {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+/* ---- Buttons and messages ---- */
+
+.actions {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  min-height: 46px;
+  padding: 10px 28px;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.primary:hover {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.secondary:hover {
+  background: var(--accent-soft);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  border-color: #c9cddd;
+  background: #c9cddd;
+  color: #4a5063;
+  cursor: not-allowed;
+}
+
+.error-message,
+.success-message,
+.connection-message {
+  padding: 10px 18px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.error-message {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.success-message {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.connection-message {
+  background: var(--note-soft);
+  color: var(--note);
+}
+
+/* ---- Questions ---- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.status-indicator::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  content: "";
+}
+
+.status-running::before {
+  background: #2f9e67;
+}
+
+.questions-counter {
+  display: inline-block;
+  min-width: 2.2em;
+  margin-left: 6px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--good-soft);
+  color: var(--good);
+  font-weight: 700;
+  text-align: center;
+}
+
+.question-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 24px 28px;
+}
+
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.question-number {
+  scroll-margin-top: 12px;
+  color: var(--accent);
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.question-title {
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.question-title:focus {
+  outline: none;
+}
+
+.instruction-text {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.instruction-text ul {
+  display: grid;
+  gap: 8px;
+}
+
+/* The name of a button, inside a sentence */
+.term {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--note-soft);
+  color: var(--note);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Two cars side by side. All columns share the same rows, so values line up with their label. */
+.options {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+  transition: opacity 0.2s;
+}
+
+.option-labels,
+.option-card {
+  display: grid;
+  grid-row: 2 / span var(--rows);
+  grid-template-rows: subgrid;
+}
+
+/* As wide as the border of the cards, so the lines between the rows meet */
+.option-labels {
+  border: 2px solid transparent;
+}
+
+.option-labels > *,
+.option-card > * {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.option-labels > :last-child,
+.option-card > :last-child {
+  border-bottom: 0;
+}
+
+.option-labels > * {
+  padding-left: 4px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.option-labels > :first-child {
+  border-bottom-color: transparent;
+}
+
+.option-card {
+  position: relative;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  animation: appear 0.18s ease-out;
+}
+
+.option-card > * {
+  justify-content: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.option-card button {
+  min-height: 52px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+/* The button covers its whole card, so a click anywhere on the card is an answer. */
+.option-card button::after {
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--radius);
+  content: "";
+}
+
+.option-card button:focus-visible {
+  outline: none;
+}
+
+.option-card button:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A touch screen would keep the hover style on the card that was tapped last. */
+@media (hover: hover) {
+  .option-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 6px 18px rgb(76 81 191 / 16%);
+  }
+}
+
+.option-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option-card.skip-option {
+  display: block;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  margin-bottom: 14px;
+  background: #eceef4;
+}
+
+.skip-option button {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #3d4356;
+}
+
+@supports not (grid-template-rows: subgrid) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .option-labels {
+    display: none;
+  }
+
+  .option-card {
+    display: block;
+  }
+
+  .option-card button {
+    width: 100%;
+  }
+
+  .option-card > div {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .option-card .visually-hidden {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+    font-weight: 400;
+  }
+}
+
+.key {
+  display: none;
+  margin-right: 10px;
+  padding: 0 7px;
+  border: 1px solid var(--accent-line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* Number keys are only useful where there is a keyboard. */
+@media (hover: hover) and (pointer: fine) {
+  .key {
+    display: inline-block;
+  }
+}
+
+/* After an answer. The delays keep quick replies free of flicker. */
+.waiting .options {
+  opacity: 0.45;
+  pointer-events: none;
+  transition-delay: 0.3s;
+}
+
+.loading-section {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 40px 0;
+  color: var(--ink-soft);
+}
+
+.waiting-note {
+  height: 0;
+  color: var(--ink-soft);
+  text-align: center;
+  visibility: hidden;
+}
+
+.waiting .waiting-note {
+  height: auto;
+  animation: reveal 0s linear 0.6s forwards;
+}
+
+.loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 4px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0.2;
+  }
+}
+
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .loading-spinner {
+    animation-duration: 3s !important;
+  }
+}
+
+/* ---- Recommended cars: attributes as rows, cars as columns ---- */
+
+.final-recommendations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.final-title,
+.final-description {
+  text-align: center;
+}
+
+.cars-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.scroll-hint {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.cars-frame {
+  max-height: min(62vh, 640px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+}
+
+.cars {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 0.93rem;
+  line-height: 1.35;
+}
+
+.cars th,
+.cars td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.cars td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cars tbody th {
+  position: sticky;
+  left: 0;
+  min-width: 140px;
+  max-width: 270px;
+  border-right: 1px solid var(--line);
+  font-weight: 450;
+  text-align: left;
+}
+
+.cars thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--quiet);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cars thead th:first-child {
+  left: 0;
+  z-index: 3;
+  border-right: 1px solid var(--line);
+  text-align: left;
+}
+
+.cars .group th {
+  border-right: 0;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-weight: 650;
+}
+
+.cars .group td {
+  background: var(--accent-soft);
+}
+
+.cars tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* A single car reads better in a narrow table. */
+.one-car {
+  justify-self: center;
+  width: min(100%, 560px);
+}
+
+/* ---- Attribute selection ---- */
+
+.attributes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.attribute-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.attribute-card::before {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #9ba1b8;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  content: "";
+}
+
+.attribute-card:hover {
+  border-color: var(--accent-line);
+}
+
+.attribute-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.attribute-card[aria-pressed="true"]::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  content: "\2713";
+}
+
+/* Stays in view while the list scrolls */
+.selection-bar {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+  margin: 0 -32px -32px;
+  padding: 14px 32px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 -8px 20px rgb(31 36 51 / 6%);
+}
+
+.selection-bar .error-message {
+  grid-column: 1 / -1;
+}
+
+.selection-counter {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.selected-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.selected-list {
+  display: contents;
+}
+
+.selected-label {
+  margin-right: 4px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+}
+
+.selected-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.88rem;
+}
+
+.remove-btn {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: var(--accent-line);
+}
+
+/* ---- Ratings and choices ---- */
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.rating {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rating legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.rating-scale {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.rating-scale label {
+  position: relative;
+}
+
+.rating-scale input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rating-scale span {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-weight: 600;
+}
+
+.rating-scale input:hover + span {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.rating-scale input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.rating-scale input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.rating-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mechanism-card,
+.result-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.advantages,
+.disadvantages {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+
+.advantages {
+  background: var(--good-soft);
+}
+
+.advantages h3 {
+  color: var(--good);
+}
+
+.disadvantages {
+  background: var(--bad-soft);
+}
+
+.disadvantages h3 {
+  color: var(--bad);
+}
+
+.result-panel p {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.result-panel .scroll-hint {
+  font-size: 0.86rem;
+}
+
+.result-panel .cars-frame {
+  max-height: min(56vh, 560px);
+}
+
+/* The same width in both panels, so the rows have the same height */
+.result-panel .cars tbody th {
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
+}
+
+.choices {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.choice-option {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.choice-option:hover {
+  border-color: var(--accent-line);
+}
+
+.choice-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.choice-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+
+.hint {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.icon {
+  font-size: 2.4rem;
+  line-height: 1.2;
+}
+
+/* ---- Small screens ---- */
+
+@media (max-width: 940px) {
+  .question-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instruction-text {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0 10px 24px;
+  }
+
+  .steps {
+    padding: 12px 10px;
+  }
+
+  .steps li {
+    font-size: 0;
+  }
+
+  .steps [aria-current] {
+    flex: 2.4;
+    font-size: 0.8rem;
+  }
+
+  .header {
+    padding: 20px 18px;
+  }
+
+  .header h1 {
+    font-size: 1.4rem;
+  }
+
+  .content {
+    gap: 18px;
+    padding: 18px 16px 22px;
+  }
+
+  .panel,
+  .notice {
+    padding: 16px 18px;
+  }
+
+  .options {
+    column-gap: 8px;
+  }
+
+  .key {
+    display: none;
+  }
+
+  .option-labels > *,
+  .option-card > * {
+    padding-inline: 6px;
+  }
+
+  .option-labels > * {
+    padding-left: 0;
+    font-size: 0.88rem;
+  }
+
+  .attributes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .attribute-card {
+    padding: 8px 10px;
+    font-size: 0.88rem;
+  }
+
+  .selection-bar {
+    margin: 0 -16px -22px;
+    padding: 12px 16px;
+  }
+
+  .selection-bar > div {
+    display: contents;
+  }
+
+  .selection-bar .primary {
+    padding-inline: 20px;
+  }
+
+  .selected-attributes {
+    flex-wrap: nowrap;
+    grid-column: 1 / -1;
+    order: 1;
+    margin: 0;
+    overflow-x: auto;
+  }
+
+  .selected-label {
+    display: none;
+  }
+
+  .selected-item {
+    flex: none;
+  }
+
+  .rating-scale {
+    gap: 4px;
+  }
+
+  .rating-scale span {
+    border-width: 1px;
+    border-radius: 8px;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result-panel {
+    padding: 14px;
+  }
+
+  .result-panel .cars-frame {
+    max-height: 44vh;
+  }
+}

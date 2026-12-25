@@ -1,0 +1,35 @@
+{# Frame of every study page. A page sets `step`, its place in the study, and fills the blocks. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - High-Dimensional Regret Minimization</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='84' font-size='84'>🚗</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='study.css') }}">
+</head>
+<body>
+  <ol class="steps" aria-label="Study progress">
+    {% for name in ["Introduction", "Part I", "Feedback", "Part II", "Comparison", "Ratings"] %}
+    <li{% if loop.index < step %} class="done"{% elif loop.index == step %} aria-current="step"{% endif %}>{{ name }}</li>
+    {% endfor %}
+  </ol>
+  <main class="page {% block width %}{% endblock %}">
+    <div class="sheet">
+      <div class="header">
+        {% block header %}{% endblock %}
+      </div>
+      <div class="content">
+        <noscript><p class="error-message">This study needs JavaScript. Please turn it on and reload the page.</p></noscript>
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </main>
+  <script>
+    // After the Back button, browsers may show the page as it was left. Load it again, so that it
+    // continues at the right step.
+    addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+  </script>
+  {% block script %}{% endblock %}
+</body>
+</html>

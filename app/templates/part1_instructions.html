@@ -1,0 +1,37 @@
+{% extends "_layout.html" %}
+{% set step = 2 %}
+{% block title %}Part I - User Study Instructions{% endblock %}
+
+{% block header %}
+<h1>Part I</h1>
+<p>Interactive Algorithm with Design Mechanism 1</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>Study Overview</h2>
+  <p>This is the first part of the user study. In this part, users can interact with an algorithm and identify their favorite option in a car database. The database contains more than 5000 models, each described by 57 attributes. Typically it is hard for users to consider all attributes at the same time. Therefore, this system shows only a small subset of attributes each time to ensure user-friendliness.</p>
+</section>
+
+<section class="notice">
+  <h2>How to Participate</h2>
+  <p>Within each question, two models along with a "Not Interested" option will be provided. Users are expected to select an option based on their preference.</p>
+  <p>If none of the attributes make sense to you, click <span class="term">Not Interested</span> to skip the question (focus only on the presented attributes, even though you may indeed have preferences over the models).</p>
+</section>
+
+<div class="actions">
+  <button type="button" class="primary continue-button">Continue to Part I</button>
+  <p class="fine-print">Click "Continue to Part I" to begin the interactive algorithm experience.</p>
+</div>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  if (sessionStorage.getItem("part1InstructionsSeen") === "true") location.replace("/algorithm");
+
+  document.querySelector(".continue-button").addEventListener("click", () => {
+    sessionStorage.setItem("part1InstructionsSeen", "true");
+    location.assign("/algorithm");
+  });
+</script>
+{% endblock %}

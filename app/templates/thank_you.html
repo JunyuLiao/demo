@@ -1,0 +1,37 @@
+{% extends "_layout.html" %}
+{% set step = 7 %}
+{% block title %}Thank You{% endblock %}
+
+{% block header %}
+<div class="icon" aria-hidden="true">🎉</div>
+<h1>Thank You!</h1>
+<p>Your participation in our study is greatly appreciated</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>Study Completed Successfully</h2>
+  <p>Thank you so much for taking the time to participate in our research study.</p>
+  <p>Your feedback will help us improve interactive recommendation systems for future users.</p>
+</section>
+
+<div class="actions">
+  <p id="newSession" role="status" hidden>Would you like to start a new study session?</p>
+  <button type="button" class="primary back-to-start-button">Back to Start</button>
+</div>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  if (sessionStorage.getItem("mechanismRatingsSubmitted") !== "true") location.replace("/mechanism_rating");
+
+  document.querySelector(".back-to-start-button").addEventListener("click", () => {
+    sessionStorage.clear();
+    location.assign("/consent");
+  });
+
+  setTimeout(() => {
+    document.getElementById("newSession").hidden = false;
+  }, 30_000);
+</script>
+{% endblock %}

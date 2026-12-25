@@ -1,0 +1,65 @@
+{# A rating question from 1 (Poor) to 10 (Excellent) #}
+{% macro rating(id, label) %}
+<fieldset class="rating" id="{{ id }}">
+  <legend>{{ label }}</legend>
+  <div class="rating-scale">
+    {% for value in range(1, 11) %}
+    <label><input type="radio" name="{{ id }}" value="{{ value }}"><span>{{ value }}</span></label>
+    {% endfor %}
+  </div>
+  <div class="rating-ends"><span>1 (Poor)</span><span>10 (Excellent)</span></div>
+</fieldset>
+{% endmacro %}
+
+{# Submit button of a form and the messages about it #}
+{% macro submit(label) %}
+<div class="actions">
+  <p id="errorMessage" class="error-message" role="alert" hidden></p>
+  <button type="submit" id="submitButton" class="primary">{{ label }}</button>
+  <p id="successMessage" class="success-message" role="status" hidden></p>
+</div>
+{% endmacro %}
+
+{# Everything around the questions of an algorithm page. The caller fills in the instructions. #}
+{% macro algorithm(next_label, description="", stop_note="") %}
+<div class="toolbar">
+  <span id="statusIndicator" class="status-indicator" role="status">Stopped</span>
+  <span>Questions Answered: <strong id="questionsCounter" class="questions-counter">0</strong></span>
+</div>
+<p id="connectionMessage" class="connection-message" role="status" hidden>Connection lost. Trying again...</p>
+
+<div id="startSection" class="actions" hidden>
+  <p id="startMessage"></p>
+  <button type="button" id="startBtn" class="primary">Start Algorithm</button>
+</div>
+
+<div id="questionSection" class="question-section" hidden>
+  <section class="question">
+    <div>
+      <div id="questionNumber" class="question-number"></div>
+      <h2 id="questionTitle" class="question-title" tabindex="-1">Please choose the option you favor more:</h2>
+    </div>
+    <div id="optionsContainer" class="options"></div>
+    <p class="waiting-note" role="status">Processing your preferences...</p>
+    <div class="actions">
+      <button type="button" id="stopEarlyBtn" class="secondary">Stop &amp; Get Results</button>
+      {% if stop_note %}<p class="fine-print">{{ stop_note }}</p>{% endif %}
+    </div>
+  </section>
+  <aside class="instruction-text" aria-label="Instructions">
+    {{ caller() }}
+  </aside>
+</div>
+
+<div id="finalRecommendations" class="final-recommendations" hidden>
+  <h2 class="final-title">🎉 Final Recommendations</h2>
+  {% if description %}<p class="final-description">{{ description }}</p>{% endif %}
+  <div id="recommendationsContainer" class="final-recommendations"></div>
+  <div class="actions"><button type="button" id="nextButton" class="primary">{{ next_label }}</button></div>
+</div>
+
+<div id="loadingSection" class="loading-section" role="status">
+  <div class="loading-spinner"></div>
+  <div>Initializing algorithm...</div>
+</div>
+{% endmacro %}

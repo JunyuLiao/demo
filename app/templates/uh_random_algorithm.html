@@ -1,0 +1,44 @@
+{% extends "_layout.html" %}
+{% from "_macros.html" import algorithm %}
+{% set step = 4 %}
+{% block title %}Part II - Interactive Algorithm 2{% endblock %}
+{% block width %}wide{% endblock %}
+
+{% block header %}
+<h1>Interactive Algorithm 2</h1>
+{% endblock %}
+
+{% block content %}
+{% call algorithm(next_label="Continue to Compare Results") %}
+<ul>
+  <li>In each question, click on the option you prefer.</li>
+  <li>If tired of answering more questions, click <span class="term">Stop &amp; Get Results</span> and get recommendations immediately based on the current preferences learned.</li>
+</ul>
+{% endcall %}
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  import { runPart } from "{{ url_for('static', filename='algorithm.js') }}";
+  import { byId, recall } from "{{ url_for('static', filename='study.js') }}";
+
+  const attributes = recall("selectedAttributes");
+  if (!attributes?.length) location.replace("/attribute_selection");
+  else {
+    runPart({
+      urls: { start: "/start_uh_algorithm", answer: "/send_uh_input", status: "/get_uh_status" },
+      startBody: { attributes },
+      optionName: (number) => `Option ${number}`,
+      canSkip: false,
+      resultKey: "algorithm2Recommendations",
+      countKey: "part2Answers",
+      groupTitle: "Attributes you selected",
+      groupAttributes: () => attributes.map((attribute) => attribute.id).sort((a, b) => a - b),
+    });
+    byId("nextButton").addEventListener("click", () => {
+      sessionStorage.setItem("uhRandomCompleted", "true");
+      location.assign("/result_preference");
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "_layout.html" %}
+{% from "_macros.html" import rating, submit %}
+{% set step = 3 %}
+{% block title %}Feedback{% endblock %}
+
+{% block header %}
+<h1>Feedback</h1>
+<p>Your opinion matters to us</p>
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <h2>Algorithm Performance Rating</h2>
+  <p><strong>The algorithm you just experienced</strong> relies on a key assumption that the user considers only a small subset of attributes among all, and models the user's preference with those attributes. Based on your experience as well as the quality of the final recommendation, please rate the algorithm on a scale of 1 to 10. In total you answered <strong id="questionsAnswered">0</strong> questions for this algorithm.</p>
+  <p>There exists another best known algorithm that is also capable of discovering your favorite option among high-dimensional data. However, this <strong>existing algorithm requires more than 1000 questions</strong>. Unlike the algorithm you just experienced, it does not make the assumption. If provided enough information from the interaction, the recommendation result should be consistent with, if not better than, that of the algorithm you just experienced. Because it requires so many questions to get a high-quality recommendation result, a demo of that algorithm is not provided. Based on this, to what extent would you accept that algorithm?</p>
+</section>
+
+<form id="form" class="form" novalidate>
+  <h2>Your Ratings</h2>
+  {{ rating("rating1", "The algorithm you just experienced:") }}
+  {{ rating("rating2", "Existing algorithm with more than 1000 questions:") }}
+  {{ submit("Submit Feedback") }}
+</form>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  import { byId, rating, recall, showError, submitForm } from "{{ url_for('static', filename='study.js') }}";
+
+  const studyData = recall("studyCompletion");
+  if (!studyData) location.replace("/algorithm");
+  else if (sessionStorage.getItem("feedbackSubmitted") === "true") location.replace("/part2");
+  else byId("questionsAnswered").textContent = Number(studyData.questionsAnswered) || 0;
+
+  byId("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const [rating1, rating2] = [rating("rating1"), rating("rating2")];
+    if (!rating1 || !rating2) return showError("Please select a rating for both algorithms.");
+    submitForm({
+      url: "/submit_feedback",
+      body: { rating1, rating2, studyData },
+      doneKey: "feedbackSubmitted",
+      confirmation: "Thank you! Your feedback has been recorded.",
+      failure: "Failed to submit feedback. Please try again.",
+      next: "/part2",
+    });
+  });
+</script>
+{% endblock %}

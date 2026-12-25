@@ -1,0 +1,94 @@
+{% extends "_layout.html" %}
+{% from "_macros.html" import rating, submit %}
+{% set step = 6 %}
+{% block title %}Mechanism Comparison{% endblock %}
+
+{% block header %}
+<h1>Mechanism Comparison</h1>
+{% endblock %}
+
+{% block content %}
+<p class="fine-print">You have now experienced both mechanisms, in Part I/II respectively. Please compare them based on your experience.</p>
+
+<div class="pair">
+  <section class="mechanism-card">
+    <h2>Mechanism 1</h2>
+    <p>The algorithm in Part I - it automatically discovers your preferences without requiring you to pre-select attributes.</p>
+    <div class="advantages">
+      <h3>Advantages:</h3>
+      <ul>
+        <li>User-friendly and natural interaction</li>
+        <li>Automatic preference discovery without pre-selection</li>
+        <li>Works with all available attributes</li>
+      </ul>
+    </div>
+    <div class="disadvantages">
+      <h3>Disadvantages:</h3>
+      <ul>
+        <li>May require more questions</li>
+      </ul>
+    </div>
+  </section>
+  <section class="mechanism-card">
+    <h2>Mechanism 2</h2>
+    <p>The algorithm in Part II - it requires you to select attributes first, then runs a simpler framework on those specific attributes.</p>
+    <div class="advantages">
+      <h3>Advantages:</h3>
+      <ul>
+        <li>Requires fewer questions</li>
+        <li>Slightly more straightforward</li>
+        <li>Focused directly on your interests</li>
+      </ul>
+    </div>
+    <div class="disadvantages">
+      <h3>Disadvantages:</h3>
+      <ul>
+        <li>Less natural interaction</li>
+        <li>May miss important attributes</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<form id="form" class="form" novalidate>
+  <h2>Your Ratings</h2>
+  {{ rating("rating1", "Mechanism 1:") }}
+  {{ rating("rating2", "Mechanism 2:") }}
+  {{ submit("Submit Ratings") }}
+</form>
+{% endblock %}
+
+{% block script %}
+<script type="module">
+  import { byId, rating, recall, showError, submitForm } from "{{ url_for('static', filename='study.js') }}";
+
+  if (sessionStorage.getItem("uhRandomCompleted") !== "true") location.replace("/uh_random_algorithm");
+  else if (sessionStorage.getItem("resultPreferenceSubmitted") !== "true") location.replace("/result_preference");
+  else if (sessionStorage.getItem("mechanismRatingsSubmitted") === "true") location.replace("/thank_you");
+
+  byId("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const [rating1, rating2] = [rating("rating1"), rating("rating2")];
+    if (!rating1 || !rating2) return showError("Please select a rating for both mechanisms.");
+    const studyData = recall("studyCompletion") ?? {};
+    submitForm({
+      url: "/submit_mechanism_ratings",
+      body: {
+        mechanism_rating1: rating1,
+        mechanism_rating2: rating2,
+        studyData,
+        uhRandomData: {
+          startTime: studyData.startTime,
+          endTime: new Date().toISOString(),
+          questionsAnswered: Number(sessionStorage.getItem("part2Answers")),
+          completed: true,
+        },
+      },
+      doneKey: "mechanismRatingsSubmitted",
+      confirmation: "Thank you! Your ratings have been recorded.",
+      failure: "Failed to submit ratings. Please try again.",
+      next: "/thank_you",
+    });
+  });
+</script>
+{% endblock %}
